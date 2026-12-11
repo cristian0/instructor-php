@@ -29,6 +29,13 @@ class OpenAIBodyFormat implements CanMapRequestBody
             'messages' => $this->messageFormat->map($messages),
         ]), $options);
 
+        // max_tokens is deprecated in the OpenAI API and rejected by reasoning models (gpt-5 and later):
+        // send max_completion_tokens instead, keeping one given explicitly in the options (as upstream v2 does)
+        if (array_key_exists('max_tokens', $request) && !array_key_exists('max_completion_tokens', $request)) {
+            $request['max_completion_tokens'] = $request['max_tokens'];
+        }
+        unset($request['max_tokens']);
+
         if ($options['stream'] ?? false) {
             $request['stream_options']['include_usage'] = true;
         }
